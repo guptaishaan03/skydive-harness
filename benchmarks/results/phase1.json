@@ -3,7 +3,7 @@
   "runs": 5,
   "passed": 5,
   "latency_ms_mean": 0.06,
-  "latency_ms_max": 0.12,
+  "latency_ms_max": 0.13,
   "flaky_run_passed_after_retry": true,
   "flaky_run_type_attempts": 2,
   "method": "5 fresh virtual-app runs; pass = every step verified in the post-action frame; flaky run drops the first type action to prove verify+retry catches it."
