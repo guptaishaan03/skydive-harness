@@ -12,9 +12,14 @@ class Frame:
 
     text: str
     seq: int = 0
+    image: bytes | None = None
 
     @property
     def digest(self) -> str:
+        # Image frames hash the image; text-only frames hash the text
+        # exactly as before A2, so virtual-backend digests are stable.
+        if self.image is not None:
+            return hashlib.sha256(self.image).hexdigest()[:16]
         return hashlib.sha256(self.text.encode()).hexdigest()[:16]
 
 
