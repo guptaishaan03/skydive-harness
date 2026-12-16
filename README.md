@@ -41,3 +41,6 @@ passes on retry (2 attempts). 6 tests pass. Method and full results:
 Honest limit: these numbers prove the loop — perception, action,
 verify, retry, safety gate, transcript — not real-desktop grounding.
 Real numbers come when the mss/pyautogui backends run on a Mac.
+
+## Method
+Scope and tickets follow Matt Pocock's skills (vendored in `skills/`, MIT): `to-spec` for SCOPE.md, `domain-modeling` for GLOSSARY.md, `wayfinder` for the route, `to-tickets` for tracer-bullet slices, `tdd` for testing at the loop seam.

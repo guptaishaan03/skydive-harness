@@ -1,0 +1,39 @@
+# Glossary — skydive-harness
+
+Domain language only, no implementation details. Terms are canonical:
+use these words in specs, tickets, tests, and code.
+
+- **Harness** — everything around the model: perception, action tools,
+  context, verification, safety, routing. The product.
+- **Model** — the swappable reasoning/vision engine underneath. Never
+  "the agent" on its own; the harness + model together act.
+- **Frame** — one perception snapshot of the screen at a moment.
+- **Change-triggered capture** — taking a new Frame only when the screen
+  changed, never on a fixed timer.
+- **Grounding** — turning an intent ("the Compose button") into concrete
+  screen coordinates.
+- **Action** — one atomic desktop operation: click, type, key, scroll,
+  open, save.
+- **Step** — an Action plus the expectation that must hold after it.
+- **Verify** — checking the post-Action Frame against the Step's
+  expectation. A Step is not done until Verified.
+- **Safety gate** — the pause before an Irreversible Action, requiring
+  explicit human approval.
+- **Irreversible Action** — one that cannot be cleanly undone: send,
+  delete, pay, submit.
+- **Speculative execution** — beginning the predictable, reversible
+  prefix of an instruction from a Partial Transcript. Never crosses a
+  Safety Gate.
+- **Partial Transcript** — speech-to-text output before the speaker has
+  finished the sentence.
+- **Transcript** (run) — the full, ordered record of a run: instruction,
+  Frames, Actions, Verifications. The user can defend it line by line.
+- **Task** — a benchmark unit with a pass/fail outcome and a latency.
+- **Benchmark** — the fixed set of Tasks, run the same way every time.
+- **Seam** — the public boundary a test observes behaviour through
+  (Pocock/tdd vocabulary). Tests live at Seams, never at internals.
+- **Tracer bullet** — a ticket that cuts a narrow but complete path
+  through every layer and is verifiable on its own (Pocock/to-tickets).
+- **Frontier** — tickets whose blockers are all resolved and which can
+  start now (Pocock/wayfinder).
+- **Fog** — in-scope work that cannot yet be stated as a precise ticket.
