@@ -42,7 +42,10 @@ Alternative: `desktop-harness`. Confirm before push.
   "send an email to..."). Never speculate past a safety gate.
 
 ## Phases
-1. **Perception–action–verify loop, one task end to end.**
+1. **Perception–action–verify loop, one task end to end.** ✅ Built
+   Dec 16, 2026 on the virtual desktop backend (5/5 benchmark runs,
+   fault-injected retry proven, 6 tests). Real-desktop backend
+   (mss + pyautogui on macOS) is the next step inside this phase.
    Dictate-and-send is too risky as task #1 — use: open a notes/text
    app by voice, dictate a sentence, verify it landed, save.
    Done when: loop passes 5/5 runs, transcript produced, no model

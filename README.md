@@ -30,5 +30,14 @@ latency, published honestly in this README once Phase 5 lands.
 See PLAN.md for the task list and the full build plan.
 
 ## Status
-Plan stage — see [PLAN.md](PLAN.md). No measured numbers yet, and
-none will be claimed until the benchmark runs.
+Phase 1 built — see [PLAN.md](PLAN.md).
+
+**Measured (virtual desktop backend, Dec 16, 2026):** the Phase-1 task
+(dictate-and-save a note) passes **5/5 runs**; a fault-injected run
+where the first type action is dropped is caught by verification and
+passes on retry (2 attempts). 6 tests pass. Method and full results:
+[benchmarks/results/phase1.json](benchmarks/results/phase1.json).
+
+Honest limit: these numbers prove the loop — perception, action,
+verify, retry, safety gate, transcript — not real-desktop grounding.
+Real numbers come when the mss/pyautogui backends run on a Mac.
