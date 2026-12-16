@@ -27,9 +27,10 @@ published honestly in the README.
 
 ## Frontier (specifiable now, unblocked)
 
-See docs/TICKETS-DRAFT.md — tracer-bullet tickets T1–T7, pending
-Ishaan's approval of granularity and blocking edges before they are
-published as GitHub issues.
+See docs/TICKETS-DRAFT.md — v2 (Dec 16, 2026, at Ishaan's direction:
+finer, more modular) has 25 module-sized tickets A1–H2, pending his
+approval before they are published as GitHub issues. Frontier:
+A1, B1, D1, F1 can all start immediately, in parallel.
 
 ## Not yet specified (fog)
 
