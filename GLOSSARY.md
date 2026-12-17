@@ -36,6 +36,9 @@ use these words in specs, tickets, tests, and code.
   Redaction applies to.
 - **Redactor** — the pluggable callable that performs a Redaction on
   a Frame that is about to leave.
+- **Driver** — the low-level seam under an Executor (or Perception):
+  the one place a real library (pyautogui, mss) is called, injected
+  so tests can substitute a fake and CI needs no display.
 - **Task** — a benchmark unit with a pass/fail outcome and a latency.
 - **Benchmark** — the fixed set of Tasks, run the same way every time.
 - **Seam** — the public boundary a test observes behaviour through

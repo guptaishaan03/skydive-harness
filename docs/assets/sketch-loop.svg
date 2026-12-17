@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" role="img" aria-label="Hand-sketched loop: listen, see, act, verify, with a safety gate before send">
+  <rect x="0" y="0" width="880" height="300" rx="18" fill="#faf7f1"/>
+  <g fill="none" stroke="#2b2620" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" font-family="'Segoe Print','Bradley Hand','Comic Sans MS',cursive">
+    <!-- four sketchy boxes in a loop -->
+    <g transform="rotate(-0.7 130 84)">
+      <path d="M42 46 C 100 38, 168 42, 218 48 C 222 76, 221 100, 216 124 C 160 130, 96 128, 46 122 C 40 96, 40 70, 42 46 Z"/>
+      <text x="76" y="80" font-size="20" fill="#2b2620" stroke="none">1 · listen</text>
+      <text x="66" y="104" font-size="14.5" fill="#6d6455" stroke="none">even mid-sentence</text>
+    </g>
+    <g transform="rotate(0.6 360 84)">
+      <path d="M272 44 C 332 38, 398 42, 448 48 C 452 76, 451 100, 446 124 C 390 130, 326 128, 276 122 C 270 96, 270 70, 272 44 Z"/>
+      <text x="316" y="80" font-size="20" fill="#2b2620" stroke="none">2 · see</text>
+      <text x="292" y="104" font-size="14.5" fill="#6d6455" stroke="none">only when it changes</text>
+    </g>
+    <g transform="rotate(-0.5 590 84)">
+      <path d="M502 46 C 560 38, 630 42, 678 48 C 682 76, 681 100, 676 124 C 620 130, 556 128, 506 122 C 500 96, 500 70, 502 46 Z"/>
+      <text x="544" y="80" font-size="20" fill="#2b2620" stroke="none">3 · act</text>
+      <text x="528" y="104" font-size="14.5" fill="#6d6455" stroke="none">type · click · scroll</text>
+    </g>
+    <g transform="rotate(0.7 360 224)">
+      <path d="M272 186 C 332 180, 398 184, 448 190 C 452 218, 451 242, 446 264 C 390 270, 326 268, 276 262 C 270 238, 270 210, 272 186 Z"/>
+      <text x="300" y="222" font-size="20" fill="#2b2620" stroke="none">4 · verify</text>
+      <text x="288" y="246" font-size="14.5" fill="#6d6455" stroke="none">did it actually land?</text>
+    </g>
+    <!-- arrows -->
+    <path d="M224 84 C 238 78, 252 78, 266 84 M258 76 l 10 8 l -11 7" stroke-width="2.5"/>
+    <path d="M454 84 C 468 78, 482 78, 496 84 M488 76 l 10 8 l -11 7" stroke-width="2.5"/>
+    <path d="M592 128 C 590 176, 540 210, 458 220 M466 210 l -9 11 l 13 4" stroke-width="2.5"/>
+    <path d="M268 224 C 180 218, 120 180, 118 132 M108 140 l 9 -12 l 6 13" stroke-width="2.5"/>
+    <text x="560" y="160" font-size="14.5" fill="#6d6455" stroke="none">no? retry (max 3),</text>
+    <text x="566" y="180" font-size="14.5" fill="#6d6455" stroke="none">then stop &amp; report</text>
+    <!-- safety gate, right -->
+    <g transform="rotate(-0.8 786 210)">
+      <path d="M716 168 C 762 160, 822 164, 856 172 C 860 200, 858 232, 852 254 C 806 262, 756 260, 720 252 C 714 224, 713 194, 716 168 Z" stroke="#b3543f"/>
+      <text x="736" y="204" font-size="18" fill="#b3543f" stroke="none">safety gate</text>
+      <text x="730" y="228" font-size="14" fill="#b3543f" stroke="none">send · delete · pay</text>
+      <text x="744" y="246" font-size="14" fill="#b3543f" stroke="none">waits for your yes</text>
+    </g>
+    <path d="M456 232 C 560 258, 650 252, 708 224 M700 214 l 11 9 l -13 6" stroke="#b3543f" stroke-width="2.5"/>
+  </g>
+</svg>

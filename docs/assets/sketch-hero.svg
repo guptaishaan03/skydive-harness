@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 360" role="img" aria-label="Hand-sketched scene: a person speaking, a computer screen, and a shield over private content">
+  <rect x="0" y="0" width="880" height="360" rx="18" fill="#faf7f1"/>
+  <g fill="none" stroke="#2b2620" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" font-family="'Segoe Print','Bradley Hand','Comic Sans MS',cursive" color="#2b2620">
+    <!-- desk line -->
+    <path d="M40 308 C 260 300, 620 314, 845 304" stroke-width="2.5"/>
+    <!-- monitor -->
+    <g transform="rotate(-0.6 480 170)">
+      <path d="M318 62 C 420 55, 545 60, 642 64 C 646 130, 644 205, 640 262 C 540 268, 420 266, 322 260 C 316 195, 317 125, 318 62 Z"/>
+      <path d="M338 84 C 430 79, 535 82, 620 86" stroke="#8a8175" stroke-width="2"/>
+      <path d="M338 108 C 400 104, 470 107, 520 106" stroke="#8a8175" stroke-width="2"/>
+      <!-- masked block on screen -->
+      <path d="M340 128 C 390 124, 445 127, 492 129 L 490 168 C 442 171, 392 169, 342 166 Z" fill="#2b2620" stroke="none" opacity="0.85"/>
+      <text x="352" y="196" font-size="17" fill="#2b2620" stroke="none">private — covered</text>
+      <path d="M338 218 C 420 213, 540 217, 618 215" stroke="#8a8175" stroke-width="2"/>
+      <!-- stand -->
+      <path d="M478 266 C 476 282, 475 292, 474 304 M452 306 C 480 302, 512 303, 528 307" stroke-width="2.5"/>
+    </g>
+    <!-- speaker head, left -->
+    <g transform="rotate(0.8 150 150)">
+      <path d="M118 96 C 138 74, 176 72, 194 94 C 210 114, 206 150, 188 166 C 168 184, 134 182, 120 160 C 106 138, 104 116, 118 96 Z"/>
+      <path d="M128 190 C 150 176, 178 178, 198 194 C 214 208, 224 232, 226 258" stroke-width="2.5"/>
+      <!-- eye + smile -->
+      <path d="M146 122 l 7 1 M172 128 C 178 136, 188 138, 196 133" stroke-width="2.5"/>
+    </g>
+    <!-- speech bubble -->
+    <g transform="rotate(-1 316 108)">
+      <path d="M232 76 C 280 62, 350 66, 388 80 C 396 98, 390 122, 366 130 C 326 140, 268 136, 246 124 C 234 108, 232 90, 232 76 Z M262 126 C 256 138, 248 148, 238 156 C 252 154, 264 146, 272 134"/>
+      <text x="248" y="99" font-size="15.5" fill="#2b2620" stroke="none">“email Sam about</text>
+      <text x="248" y="119" font-size="15.5" fill="#2b2620" stroke="none">tomorrow’s…”</text>
+    </g>
+    <!-- voice waves to screen -->
+    <path d="M232 178 C 250 168, 254 194, 234 188 M254 164 C 282 148, 288 202, 258 198" stroke="#b3543f" stroke-width="2.5"/>
+    <!-- shield, right -->
+    <g transform="rotate(1.2 742 128)">
+      <path d="M742 62 C 766 76, 788 82, 806 84 C 808 122, 800 164, 776 188 C 764 199, 752 206, 744 210 C 728 198, 706 182, 698 148 C 694 124, 696 102, 700 86 C 716 82, 730 74, 742 62 Z" stroke="#3f6d4e"/>
+      <path d="M716 128 C 728 140, 736 148, 742 156 C 754 138, 768 118, 786 104" stroke="#3f6d4e" stroke-width="4"/>
+    </g>
+    <text x="688" y="238" font-size="16" fill="#3f6d4e" stroke="none">checked before</text>
+    <text x="700" y="258" font-size="16" fill="#3f6d4e" stroke="none">anything sends</text>
+    <text x="56" y="40" font-size="21" fill="#2b2620" stroke="none">you talk — it starts early,</text>
+    <text x="56" y="64" font-size="21" fill="#2b2620" stroke="none">checks every step</text>
+  </g>
+</svg>

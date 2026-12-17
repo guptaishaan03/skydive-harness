@@ -1,46 +1,85 @@
 # skydive-harness
 
-A model-agnostic, voice-first desktop harness — perception, action
-tools, context, and a verify-every-step loop around a swappable model.
+![A hand-sketched scene: you speak, the screen's private parts stay covered, and a shield checks everything before it sends](docs/assets/sketch-hero.svg)
+
+**Talk to your computer. It does the task — and checks its own work
+after every step.**
+
+skydive-harness is a voice-first desktop agent built as a *harness*,
+not a model bet. Models keep changing; what makes an agent safe and
+useful is the layer around the model — eyes that respect privacy,
+hands that refuse dangerous moves, and a habit of verifying every
+action. That layer is what's being built here, one small,
+independently reviewed ticket at a time.
 
 Inspired by OpenAI's SkyDive demos (voice-driven computer use that
-starts acting on partial sentences). The bet here is different: the
-model underneath will keep changing, so **the harness is the product**
-— harness engineering: the layer that gives a model tools, context,
-safety gates, and the ability to take real action.
+starts acting mid-sentence). The real use case is accessibility:
+driving a computer by voice, for people a keyboard and mouse don't
+work well for.
 
-## Why
-Accessibility first: voice control for people who find a keyboard or
-mouse difficult. Everything else is a demo of that.
+## How it works
 
-## How it works (planned)
-- **Perception:** change-triggered screenshots, not constant frames
-- **Action:** click / type / key / scroll, grounded by a vision model
-- **Verify:** screenshot after every action; adjust on mismatch
-- **Voice:** streaming speech-to-text + speculative execution on the
-  predictable, reversible prefix of a partial instruction
-- **Safety:** pause before irreversible actions (Send, Delete, Pay);
-  a full transcript for every run
-- **Speed:** routed through llm-gateway — small model for routine UI
-  steps, big model only when stuck, cache for repeated actions
+![A hand-sketched loop: listen, see, act, verify — with a red safety gate where send, delete and pay wait for your yes](docs/assets/sketch-loop.svg)
+
+- **Listen** — streaming speech-to-text; the harness starts on the
+  predictable, reversible part of a sentence before you finish it.
+  *(Planned: D/E modules.)*
+- **See** — screenshots only when the screen actually changes, and
+  private regions are masked or blurred before any frame reaches a
+  model. *(Built: A module.)*
+- **Act** — type, key, click, scroll, grounded by a vision model,
+  never hard-coded coordinates. *(Type + key built: B1.)*
+- **Verify** — a fresh look after every action; on mismatch, retry
+  (max 3), then stop and report instead of guessing.
+- **Safety gate** — send, delete, pay and submit always stop and ask.
+  Every run leaves a full transcript.
+
+## Status — what's actually built
+
+45 tests, CI green, everything below closed as a GitHub issue with a
+two-reviewer validation gate (code quality + spec fit) before closing.
+
+| Module | State |
+|---|---|
+| Phase 1 loop (virtual desktop) | ✅ Built — benchmark task passes 5/5; a deliberately dropped action is caught by verify and passes on retry |
+| A · Perception (macOS) | ✅ A1 permission check · A2 frame capture · A3 change detection · A4 redaction (mask/blur) |
+| B · Action | 🔨 B1 type + key built (injected driver, refuses empty/invalid/irreversible actions). Click/scroll (B2), open-app (B3), failsafe (B4) next |
+| C · Real-desktop wiring | ⏳ C1 loop wiring, C2 first task on a real Mac |
+| D · Voice | ⏳ STT interface, microphone, Whisper, partial streaming |
+| E · Speculation | ⏳ Reversible-prefix prediction + measured A/B |
+| F · Routing | ⏳ llm-gateway adapter, model planner, escalation, cache |
+| G · Trust | ⏳ Transcript files + replay, voice confirmation at gates |
+| H · Proof | ⏳ All 10 benchmark tasks, published results, accessibility run |
+
+**Honest limits, stated plainly:** the macOS pieces (A, B1) are
+verified through injected fakes in CI on Linux — real typing into a
+real Mac window, and real permission prompts, get their hardware
+check in C2. pyautogui typing is ASCII-only for now; that's written
+down in the code, not discovered later. The Phase-1 latency numbers
+are from a virtual desktop and are *not* real-world numbers.
 
 ## Benchmark
-A fixed 10-task desktop benchmark, scored pass/fail with per-task
-latency, published honestly in this README once Phase 5 lands.
-See PLAN.md for the task list and the full build plan.
 
-## Status
-Phase 1 built — see [PLAN.md](PLAN.md).
+A fixed set of 10 desktop tasks (dictate-and-save a note, compose an
+email that stops at the Send gate, play 2048 by voice, a fully
+hands-free accessibility scenario, and six more in
+[PLAN.md](PLAN.md)), scored pass/fail with per-task latency and
+published here when H lands — including the failures.
 
-**Measured (virtual desktop backend, Dec 16, 2026):** the Phase-1 task
-(dictate-and-save a note) passes **5/5 runs**; a fault-injected run
-where the first type action is dropped is caught by verification and
-passes on retry (2 attempts). 6 tests pass. Method and full results:
-[benchmarks/results/phase1.json](benchmarks/results/phase1.json).
+Phase-1 result so far (virtual backend, Dec 16, 2026): **5/5 runs
+pass**; the fault-injected run passes on attempt 2.
+Method and raw results: [benchmarks/results/phase1.json](benchmarks/results/phase1.json).
 
-Honest limit: these numbers prove the loop — perception, action,
-verify, retry, safety gate, transcript — not real-desktop grounding.
-Real numbers come when the mss/pyautogui backends run on a Mac.
+## The build method
 
-## Method
-Scope and tickets follow Matt Pocock's skills (vendored in `skills/`, MIT): `to-spec` for SCOPE.md, `domain-modeling` for GLOSSARY.md, `wayfinder` for the route, `to-tickets` for tracer-bullet slices, `tdd` for testing at the loop seam.
+Scope and tickets follow Matt Pocock's skills (vendored in
+[`skills/`](skills/), MIT): `to-spec` → [SCOPE.md](SCOPE.md),
+`domain-modeling` → [GLOSSARY.md](GLOSSARY.md), `wayfinder` →
+[docs/WAYFINDER.md](docs/WAYFINDER.md), `to-tickets` → 25
+module-sized issues, `tdd` for every ticket, and `code-review`
+(two independent axes — Standards and Spec) as the gate before any
+issue closes. That gate has already caught real bugs in shipped
+code; the fixes are in the issue history.
+
+Start with [PLAN.md](PLAN.md) for the full plan, or the issues tab
+for the live frontier.
