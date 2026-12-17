@@ -19,13 +19,13 @@ def test_click_calls_driver_with_exact_coordinates():
 
 def test_click_inside_target_rect_flips_window_state_via_driver():
     window = FakeWindow()
-    MacExecutor(driver=FakeDriver(window)).execute(Action("click", "130,120"))
+    MacExecutor(driver=FakeDriver(window=window)).execute(Action("click", "130,120"))
     assert window.pressed is True
 
 
 def test_click_missing_target_leaves_state_unchanged():
     window = FakeWindow()
-    MacExecutor(driver=FakeDriver(window)).execute(Action("click", "10,10"))
+    MacExecutor(driver=FakeDriver(window=window)).execute(Action("click", "10,10"))
     assert window.pressed is False
 
 
@@ -75,7 +75,7 @@ def test_scroll_calls_driver_with_exact_amount():
 
 def test_scroll_moves_window_offset():
     window = FakeWindow()
-    MacExecutor(driver=FakeDriver(window)).execute(Action("scroll", "5"))
+    MacExecutor(driver=FakeDriver(window=window)).execute(Action("scroll", "5"))
     assert window.scroll_offset == 5
 
 
