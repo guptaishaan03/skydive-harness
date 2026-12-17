@@ -1,15 +1,25 @@
 import hashlib
+import io
 import sys
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from harness.perception import CaptureError, MacPerception
 from harness.types import Frame
 
-PNG = b"\x89PNG\r\n\x1a\nfake-but-fixed-image-bytes"
+
+def _png(color):
+    buf = io.BytesIO()
+    Image.new("RGB", (32, 32), color).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+PNG = _png((0, 0, 0))
+PNG2 = _png((255, 255, 255))
 
 
 def fake_grabber():
@@ -29,7 +39,11 @@ def test_digest_matches_image():
 
 
 def test_seq_increments_per_capture():
-    perc = MacPerception(grabber=fake_grabber)
+    # A3 note: seq increments per RETURNED frame, so the two grabs here
+    # are different images (identical grabs now return None — see
+    # test_change_detection.py).
+    images = iter([PNG, PNG2])
+    perc = MacPerception(grabber=lambda: next(images))
     assert perc.capture().seq == 0
     assert perc.capture().seq == 1
 
