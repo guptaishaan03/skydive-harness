@@ -1,0 +1,6 @@
+{"event": "task_start", "task": "dictate-and-save-note", "text": "scripted"}
+{"event": "step_attempt", "action": "open_app", "arg": "notes", "attempt": 1, "expect": "notes app open", "verified": false, "frame_digest": "9c3fa26ef2eec6ba"}
+{"event": "step_attempt", "action": "open_app", "arg": "notes", "attempt": 2, "expect": "notes app open", "verified": false, "frame_digest": "772b05e2e72c0b9b"}
+{"event": "step_attempt", "action": "open_app", "arg": "notes", "attempt": 3, "expect": "notes app open", "verified": false, "frame_digest": "9c3fa26ef2eec6ba"}
+{"event": "step_failed", "action": "open_app"}
+{"event": "task_end", "passed": false, "latency_ms": 2.43}

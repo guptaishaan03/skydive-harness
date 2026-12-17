@@ -24,6 +24,7 @@ use these words in specs, tickets, tests, and code.
 - **Speculative execution** — beginning the predictable, reversible
   prefix of an instruction from a Partial Transcript. Never crosses a
   Safety Gate.
+- **Transcriber** — the speech-to-text seam: yields a stream of Partial Transcripts for one utterance, ending with exactly one final revision. Providers are swappable (fake in CI, microphone/Whisper on a real machine).
 - **Partial Transcript** — speech-to-text output before the speaker has
   finished the sentence.
 - **Transcript** (run) — the full, ordered record of a run: instruction,
