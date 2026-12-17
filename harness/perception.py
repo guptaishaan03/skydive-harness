@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Protocol
 
 from .types import Frame
@@ -52,10 +53,32 @@ def _mss_grabber() -> bytes:
     return to_png(shot.rgb, shot.size)
 
 
-def average_hash(image_bytes: bytes) -> int:
-    """64-bit perceptual hash (aHash): 8x8 grayscale, bit = pixel above
-    the mean. Similar images hash close (small Hamming distance), which
-    is what makes change detection tolerant of tiny noise."""
+@dataclass(frozen=True)
+class Fingerprint:
+    """Perceptual fingerprint of a Frame: a 64-bit shape hash (aHash)
+    plus the mean brightness, kept as two separate quantities.
+
+    A3's code-review found the original packed-int version (shape and
+    mean in one int, one Hamming threshold) was non-monotonic: a
+    1-level brightness shift crossing a power-of-two boundary flipped
+    8 bits and read as a big change, while a 31-level shift flipped
+    fewer. Shape and brightness now each get their own threshold.
+    """
+
+    shape: int
+    mean: float
+
+    def changed_from(
+        self, other: Fingerprint, shape_threshold: int, brightness_delta: float
+    ) -> bool:
+        shape_distance = bin(self.shape ^ other.shape).count("1")
+        return (
+            shape_distance > shape_threshold
+            or abs(self.mean - other.mean) > brightness_delta
+        )
+
+
+def fingerprint(image_bytes: bytes) -> Fingerprint:
     import io  # noqa: PLC0415
 
     from PIL import Image  # noqa: PLC0415
@@ -63,18 +86,10 @@ def average_hash(image_bytes: bytes) -> int:
     img = Image.open(io.BytesIO(image_bytes)).convert("L").resize((8, 8))
     pixels = list(img.getdata())
     mean = sum(pixels) / len(pixels)
-    value = 0
+    shape = 0
     for p in pixels:
-        value = (value << 1) | (1 if p > mean else 0)
-    # Pure aHash is degenerate on flat images (solid black and solid
-    # white both hash to 0, since no pixel is above the mean), so the
-    # mean brightness rides in the low byte: flat-but-different screens
-    # differ, 1-pixel noise moves the mean by <1 and stays close.
-    return (value << 8) | int(mean)
-
-
-def _hamming(a: int, b: int) -> int:
-    return bin(a ^ b).count("1")
+        shape = (shape << 1) | (1 if p > mean else 0)
+    return Fingerprint(shape=shape, mean=mean)
 
 
 class MacPerception:
@@ -82,19 +97,21 @@ class MacPerception:
 
     The grabber is injected so CI tests this with a fake — no Mac and
     no mss needed. capture() returns a Frame only when the screen
-    changed beyond `threshold` (aHash Hamming distance); an unchanged
-    or noise-only screen returns None. Redaction is A4.
+    changed (see Fingerprint.changed_from); an unchanged or noise-only
+    screen returns None. Redaction is A4.
     """
 
     def __init__(
         self,
         grabber: Callable[[], bytes] | None = None,
-        threshold: int = 5,
+        shape_threshold: int = 5,
+        brightness_delta: float = 8.0,
     ):
         self._grabber = grabber or _mss_grabber
-        self._threshold = threshold
+        self._shape_threshold = shape_threshold
+        self._brightness_delta = brightness_delta
         self._seq = 0
-        self._last_hash: int | None = None
+        self._last: Fingerprint | None = None
         self.captures = 0
         self.skips = 0
 
@@ -102,14 +119,13 @@ class MacPerception:
         image = self._grabber()
         if not image:
             raise CaptureError("screen grab returned no image bytes")
-        digest_hash = average_hash(image)
-        if (
-            self._last_hash is not None
-            and _hamming(digest_hash, self._last_hash) <= self._threshold
+        current = fingerprint(image)
+        if self._last is not None and not current.changed_from(
+            self._last, self._shape_threshold, self._brightness_delta
         ):
             self.skips += 1
             return None
-        self._last_hash = digest_hash
+        self._last = current
         frame = Frame(text="", seq=self._seq, image=image)
         self._seq += 1
         self.captures += 1

@@ -1,25 +1,19 @@
 import hashlib
-import io
 import sys
 from pathlib import Path
 
 import pytest
-from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _images import make_png
 
 from harness.perception import CaptureError, MacPerception
 from harness.types import Frame
 
-
-def _png(color):
-    buf = io.BytesIO()
-    Image.new("RGB", (32, 32), color).save(buf, format="PNG")
-    return buf.getvalue()
-
-
-PNG = _png((0, 0, 0))
-PNG2 = _png((255, 255, 255))
+PNG = make_png((0, 0, 0), size=(32, 32))
+PNG2 = make_png((255, 255, 255), size=(32, 32))
 
 
 def fake_grabber():
