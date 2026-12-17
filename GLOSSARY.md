@@ -42,6 +42,13 @@ use these words in specs, tickets, tests, and code.
 - **Launcher** — the injected seam that opens a named app (macOS
   `open -a` in production). Separate from the Driver because
   pyautogui cannot launch apps.
+- **Failsafe** — the user's emergency stop: slamming the pointer
+  into a screen corner (pyautogui's built-in), surfaced to the Loop
+  as an Abort.
+- **Abort** — a run halted by the user via the Failsafe or the
+  injected abort check. An Abort is not a failure: it is never
+  retried, and the Transcript marks it `aborted`, distinct from
+  `step_failed` and from a Safety Gate block.
 - **Task** — a benchmark unit with a pass/fail outcome and a latency.
 - **Benchmark** — the fixed set of Tasks, run the same way every time.
 - **Seam** — the public boundary a test observes behaviour through
