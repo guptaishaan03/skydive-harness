@@ -4,7 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 
-from .redaction import apply_masks
+from .redaction import Redactor
 from .types import Frame
 from .virtual_app import VirtualNotesApp
 
@@ -107,34 +107,33 @@ class MacPerception:
         grabber: Callable[[], bytes] | None = None,
         shape_threshold: int = 5,
         brightness_delta: float = 8.0,
-        masks: list | None = None,
+        redactor: Redactor | None = None,
     ):
         self._grabber = grabber or _mss_grabber
         self._shape_threshold = shape_threshold
         self._brightness_delta = brightness_delta
-        self._masks = masks or []
+        self._redactor = redactor
         self._seq = 0
         self._last: Fingerprint | None = None
         self.captures = 0
         self.skips = 0
-        self.last_raw: bytes | None = None
 
     def capture(self) -> Frame | None:
         raw = self._grabber()
         if not raw:
             raise CaptureError("screen grab returned no image bytes")
-        self.last_raw = raw
-        # Mask before anything else touches the image: change detection
-        # runs on the masked image, so motion inside a masked region
-        # neither triggers a capture nor ever leaves the machine.
-        image = apply_masks(raw, self._masks) if self._masks else raw
-        current = fingerprint(image)
+        # Change detection runs on the raw screen (A3's contract).
+        # Redaction (A4) applies only to a Frame that is actually
+        # returned — the send path — never to discarded grabs, and the
+        # raw image is not retained on this object.
+        current = fingerprint(raw)
         if self._last is not None and not current.changed_from(
             self._last, self._shape_threshold, self._brightness_delta
         ):
             self.skips += 1
             return None
         self._last = current
+        image = self._redactor(raw) if self._redactor else raw
         frame = Frame(text="", seq=self._seq, image=image)
         self._seq += 1
         self.captures += 1

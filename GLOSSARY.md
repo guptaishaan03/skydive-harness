@@ -28,6 +28,14 @@ use these words in specs, tickets, tests, and code.
   finished the sentence.
 - **Transcript** (run) — the full, ordered record of a run: instruction,
   Frames, Actions, Verifications. The user can defend it line by line.
+- **Redaction** — transforming a Frame's image before it leaves the
+  machine, so sensitive content never reaches a model or a log.
+- **Mask** — a Redaction that fills a Region with black. **Blur** is
+  the other built-in Redaction.
+- **Region** — a rectangle in image pixel coordinates that a
+  Redaction applies to.
+- **Redactor** — the pluggable callable that performs a Redaction on
+  a Frame that is about to leave.
 - **Task** — a benchmark unit with a pass/fail outcome and a latency.
 - **Benchmark** — the fixed set of Tasks, run the same way every time.
 - **Seam** — the public boundary a test observes behaviour through
