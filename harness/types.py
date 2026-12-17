@@ -51,6 +51,7 @@ class StepResult:
 class RunResult:
     task: str
     passed: bool
+    aborted: bool = False
     steps: list[StepResult] = field(default_factory=list)
     latency_ms: float = 0.0
     transcript: list[dict] = field(default_factory=list)

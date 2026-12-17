@@ -12,6 +12,18 @@ class ActionError(RuntimeError):
     like a silent success (honesty rule, cf. CaptureError)."""
 
 
+class AbortError(RuntimeError):
+    """The user stopped the run (failsafe corner-slam or the injected
+    abort check). Deliberately NOT an ActionError: a refusal is the
+    harness saying no; an abort is the user saying stop. The Loop
+    never retries an abort and never reports it as a step failure."""
+
+
+# Long text is typed in chunks of this size when an abort check is
+# installed, so an abort can stop a type mid-way (B4 acceptance).
+TYPE_CHUNK_SIZE = 32
+
+
 class Driver(Protocol):
     """The low-level keyboard driver seam (pyautogui in production, a
     fake in tests — same injection pattern as MacPerception's grabber)."""
@@ -177,16 +189,39 @@ class MacExecutor:
         driver: Driver | None = None,
         screen_size: tuple[int, int] | None = None,
         launcher: Launcher | None = None,
+        abort_check=None,
     ):
         self._driver = driver or PyAutoGuiDriver()
         self._launcher = launcher or MacLauncher()
+        # Injected abort signal (B4): a callable returning True when
+        # the user has demanded a stop. Polled before every action
+        # and between type chunks. None = no abort source installed.
+        self._abort_check = abort_check
         # Optional known screen size (the Loop knows it from the Frame
         # it grounded on). When known, clicks outside it are refused
         # instead of clicking off-screen silently (B2 review fix —
         # the negative side was refused, the too-large side was not).
         self._screen_size = screen_size
 
+    def _check_abort(self) -> None:
+        if self._abort_check is not None and self._abort_check():
+            raise AbortError("abort signal set")
+
     def execute(self, action: Action) -> None:
+        try:
+            self._execute_inner(action)
+        except (ActionError, AbortError):
+            raise
+        except Exception as exc:
+            # pyautogui's corner-slam raises its FailSafeException
+            # inside the driver; translate it into our AbortError so
+            # the Loop sees a deliberate stop, not a library crash.
+            if type(exc).__name__ == "FailSafeException":
+                raise AbortError("failsafe triggered (corner-slam)") from exc
+            raise
+
+    def _execute_inner(self, action: Action) -> None:
+        self._check_abort()
         if action.kind in IRREVERSIBLE:
             raise ActionError(
                 f"executor refuses irreversible action {action.kind!r}"
@@ -194,7 +229,12 @@ class MacExecutor:
         if action.kind == "type":
             if not action.arg:
                 raise ActionError("type action with empty text")
-            self._driver.type_text(action.arg)
+            if self._abort_check is None:
+                self._driver.type_text(action.arg)
+            else:
+                for i in range(0, len(action.arg), TYPE_CHUNK_SIZE):
+                    self._check_abort()
+                    self._driver.type_text(action.arg[i : i + TYPE_CHUNK_SIZE])
         elif action.kind == "key":
             if not action.arg:
                 raise ActionError("key action with empty key name")
