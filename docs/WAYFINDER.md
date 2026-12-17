@@ -29,7 +29,7 @@ published honestly in the README.
 
 All 25 tickets published as GitHub issues #1–#25 (Dec 16, 2026),
 labelled ready-for-agent. Worked one at a time, TDD + validation
-after each. A1 (#1) is DONE and closed. Frontier now: A2, B1, D1, F1.
+after each. Module A (A1-A4) is complete and B1 is DONE and closed (Dec 16, 2026) — each behind the two-axis code-review gate. Frontier now: B2, D1, F1.
 
 ## Not yet specified (fog)
 
