@@ -8,22 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from harness.actions import ActionError, MacExecutor
 from harness.types import Action
 
-
-class FakeDriver:
-    """Records calls; can also type into a fake text buffer (the test
-    window stand-in) for the read-back acceptance test."""
-
-    def __init__(self, buffer=None):
-        self.calls = []
-        self.buffer = buffer
-
-    def type_text(self, text):
-        self.calls.append(("type", text))
-        if self.buffer is not None:
-            self.buffer.append(text)
-
-    def press(self, key):
-        self.calls.append(("key", key))
+from tests._fakes import FakeDriver
 
 
 def test_type_calls_driver_with_exact_text():

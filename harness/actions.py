@@ -115,8 +115,17 @@ class MacExecutor:
     none are hard-coded.
     """
 
-    def __init__(self, driver: Driver | None = None):
+    def __init__(
+        self,
+        driver: Driver | None = None,
+        screen_size: tuple[int, int] | None = None,
+    ):
         self._driver = driver or PyAutoGuiDriver()
+        # Optional known screen size (the Loop knows it from the Frame
+        # it grounded on). When known, clicks outside it are refused
+        # instead of clicking off-screen silently (B2 review fix —
+        # the negative side was refused, the too-large side was not).
+        self._screen_size = screen_size
 
     def execute(self, action: Action) -> None:
         if action.kind in IRREVERSIBLE:
@@ -135,6 +144,12 @@ class MacExecutor:
             self._driver.press(action.arg)
         elif action.kind == "click":
             x, y = _parse_click(action.arg)
+            if self._screen_size is not None:
+                w, h = self._screen_size
+                if x >= w or y >= h:
+                    raise ActionError(
+                        f"click {x},{y} is outside the known screen {w}x{h}"
+                    )
             self._driver.click(x, y)
         elif action.kind == "scroll":
             self._driver.scroll(_parse_scroll(action.arg))
