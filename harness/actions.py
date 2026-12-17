@@ -18,6 +18,8 @@ class Driver(Protocol):
 
     def type_text(self, text: str) -> None: ...
     def press(self, key: str) -> None: ...
+    def click(self, x: int, y: int) -> None: ...
+    def scroll(self, amount: int) -> None: ...
 
 
 # Key names MacExecutor will press: the common pyautogui names a
@@ -68,14 +70,49 @@ class PyAutoGuiDriver:
     def press(self, key: str) -> None:
         self._gui().press(key)
 
+    def click(self, x: int, y: int) -> None:
+        self._gui().click(x, y)
+
+    def scroll(self, amount: int) -> None:
+        self._gui().scroll(amount)
+
+
+def _parse_click(arg: str) -> tuple[int, int]:
+    """Click coordinates arrive as 'x,y' from the grounding layer
+    (F/C modules) — never hard-coded here. Anything malformed or
+    negative is refused before the driver is touched."""
+    parts = arg.split(",")
+    if len(parts) != 2:
+        raise ActionError(f"click needs 'x,y', got {arg!r}")
+    try:
+        x, y = int(parts[0]), int(parts[1])
+    except ValueError:
+        raise ActionError(f"click coordinates must be integers, got {arg!r}") from None
+    if x < 0 or y < 0:
+        raise ActionError(f"click coordinates must be non-negative, got {arg!r}")
+    return x, y
+
+
+def _parse_scroll(arg: str) -> int:
+    """Scroll amount is a signed integer of clicks (positive = up in
+    pyautogui). Zero would be a silent no-op, so it is refused."""
+    try:
+        amount = int(arg)
+    except (TypeError, ValueError):
+        raise ActionError(f"scroll needs an integer amount, got {arg!r}") from None
+    if amount == 0:
+        raise ActionError("scroll amount 0 would silently do nothing")
+    return amount
+
 
 class MacExecutor:
-    """B1: type + key execution behind the Executor protocol.
+    """B1+B2: type, key, click and scroll behind the Executor protocol.
 
-    Scope is deliberately narrow: click/scroll are B2, open_app is
-    B3, the failsafe is B4. Irreversible kinds (send/delete/pay/
-    submit) are refused here as the last line — the Safety Gate in
-    the Loop is upstream, but this executor cannot perform them.
+    Scope: open_app is B3, the failsafe is B4. Irreversible kinds
+    (send/delete/pay/submit) are refused here as the last line — the
+    Safety Gate in the Loop is upstream, but this executor cannot
+    perform them. Click coordinates come from the caller (grounding);
+    none are hard-coded.
     """
 
     def __init__(self, driver: Driver | None = None):
@@ -96,9 +133,15 @@ class MacExecutor:
             if len(action.arg) > 1 and action.arg not in VALID_KEYS:
                 raise ActionError(f"unknown key name {action.arg!r}")
             self._driver.press(action.arg)
+        elif action.kind == "click":
+            x, y = _parse_click(action.arg)
+            self._driver.click(x, y)
+        elif action.kind == "scroll":
+            self._driver.scroll(_parse_scroll(action.arg))
         else:
             raise ActionError(
-                f"MacExecutor does not support {action.kind!r} (B1 scope: type, key)"
+                f"MacExecutor does not support {action.kind!r} "
+                "(scope: type, key, click, scroll)"
             )
 
 
