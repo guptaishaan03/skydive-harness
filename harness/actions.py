@@ -104,6 +104,11 @@ class PyAutoGuiDriver:
     def hotkey(self, *keys: str) -> None:
         self._call("hotkey", *keys)
 
+    def size(self) -> tuple[int, int]:
+        pg = _load_pyautogui()
+        w, h = pg.size()
+        return (int(w), int(h))
+
 
 class Launcher(Protocol):
     """The app-launch seam: pyautogui cannot launch apps, so open_app
@@ -136,13 +141,21 @@ class MacLauncher:
     def __call__(self, name: str) -> None:
         if self._platform != "darwin":
             raise ActionError("open_app is macOS-only in this harness")
-        result = self._runner(
-            ["open", "-a", name],
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=10,
-        )
+        import subprocess  # noqa: PLC0415
+
+        try:
+            result = self._runner(
+                ["open", "-a", name],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=10,
+            )
+        except subprocess.TimeoutExpired:
+            # Every failure mode of this class surfaces as ActionError
+            # (validation sweep) — a hung `open` must not leak a raw
+            # library exception to a direct caller.
+            raise ActionError(f"timed out opening app {name!r}") from None
         if result.returncode != 0:
             raise ActionError(
                 f"could not open app {name!r}: {result.stderr.strip()}"
@@ -218,6 +231,16 @@ class MacExecutor:
         # it grounded on). When known, clicks outside it are refused
         # instead of clicking off-screen silently (B2 review fix —
         # the negative side was refused, the too-large side was not).
+        # When not given, the driver's own size() is used if it has
+        # one (validation sweep: the bound was opt-in with no
+        # production caller supplying it; the real driver knows).
+        if screen_size is None:
+            size = getattr(self._driver, "size", None)
+            if callable(size):
+                try:
+                    screen_size = size()
+                except Exception:
+                    screen_size = None
         self._screen_size = screen_size
 
     def _check_abort(self) -> None:

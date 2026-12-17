@@ -34,7 +34,18 @@ class Region:
 
     @property
     def box(self) -> list[int]:
+        """Inclusive corners, for PIL's ImageDraw.rectangle (which
+        includes its right/lower edges)."""
         return [self.x, self.y, self.x + self.width - 1, self.y + self.height - 1]
+
+    @property
+    def crop_box(self) -> tuple[int, int, int, int]:
+        """Exclusive corners, for PIL's Image.crop (which excludes
+        its right/lower edges). box and crop_box describe the SAME
+        region — the one-pixel difference the validation sweep found
+        between Mask and Blur was the two PIL conventions, made
+        explicit here rather than accidental."""
+        return (self.x, self.y, self.x + self.width, self.y + self.height)
 
 
 class Redactor(Protocol):
@@ -78,9 +89,10 @@ def blur_regions(image_bytes: bytes, regions: list[Region], radius: int = 12) ->
 
     img = _open(image_bytes, regions)
     for r in regions:
-        crop_box = (r.x, r.y, r.x + r.width, r.y + r.height)
-        img.paste(img.crop(crop_box).filter(ImageFilter.GaussianBlur(radius)),
-                  crop_box)
+        img.paste(
+            img.crop(r.crop_box).filter(ImageFilter.GaussianBlur(radius)),
+            r.crop_box,
+        )
     return _save(img)
 
 

@@ -44,7 +44,12 @@ def _real_loop() -> AgentLoop:
 def main(argv=None, loop_factory=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--text", default="hello from skydive-harness")
-    parser.add_argument("--out", default=None)
+    parser.add_argument(
+        "--out",
+        default="transcript-task1.jsonl",
+        help="transcript file (SCOPE: transcripts are local files by "
+        "default — validation sweep); pass an empty string to skip",
+    )
     args = parser.parse_args(argv)
 
     loop = (loop_factory or _real_loop)()

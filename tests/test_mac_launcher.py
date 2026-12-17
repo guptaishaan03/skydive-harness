@@ -43,3 +43,13 @@ def test_launcher_refuses_on_non_mac_platform():
     with pytest.raises(ActionError):
         MacLauncher(runner=runner, platform="linux")("Notes")
     assert runner.calls == []
+
+
+def test_launcher_timeout_surfaces_as_action_error_not_raw_exception():
+    import subprocess
+
+    def timing_out_runner(args, **kwargs):
+        raise subprocess.TimeoutExpired(cmd=args, timeout=kwargs.get("timeout"))
+
+    with pytest.raises(ActionError, match="timed out"):
+        MacLauncher(runner=timing_out_runner, platform="darwin")("Notes")

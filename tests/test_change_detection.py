@@ -39,6 +39,7 @@ def test_static_screen_returns_none_after_first():
     assert perc.capture() is not None
     assert perc.capture() is None
     assert perc.capture() is None
+    assert perc.skips == 2  # counter contract (restored by the sweep)
 
 
 def test_noisy_static_screen_returns_none():

@@ -85,3 +85,14 @@ def test_bad_scroll_arg_raises_and_driver_not_called(bad):
     with pytest.raises(ActionError):
         MacExecutor(driver=d).execute(Action("scroll", bad))
     assert d.calls == []
+
+
+def test_driver_supplied_screen_size_bounds_clicks_without_explicit_arg():
+    # Validation sweep: the B2 bound was opt-in with no production
+    # caller supplying it — the executor now asks the driver.
+    d = FakeDriver(screen=(100, 100))
+    ex = MacExecutor(driver=d)
+    ex.execute(Action("click", "50,50"))
+    with pytest.raises(ActionError):
+        ex.execute(Action("click", "150,10"))
+    assert d.calls == [("click", 50, 50)]

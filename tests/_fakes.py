@@ -114,10 +114,14 @@ class FakeDriver:
     """Records every call; optionally types into a text buffer and/or
     acts on a FakeWindow."""
 
-    def __init__(self, buffer=None, window=None):
+    def __init__(self, buffer=None, window=None, screen=None):
         self.calls = []
         self.buffer = buffer
         self.window = window
+        self._screen = screen
+
+    def size(self):
+        return self._screen
 
     def type_text(self, text):
         self.calls.append(("type", text))
