@@ -38,11 +38,21 @@ def test_key_calls_driver_with_exact_key():
     assert d.calls == [("key", "enter")]
 
 
-def test_typed_text_reads_back_exactly():
+def test_type_text_arrives_at_driver_buffer_in_full():
+    # Seam test only (renamed per the B1 code-review: the earlier name
+    # claimed a Perception read-back, which is C2's hardware check —
+    # this proves the full string crosses the driver seam unmangled).
     buffer = []
     d = FakeDriver(buffer=buffer)
     MacExecutor(driver=d).execute(Action("type", "read me back"))
     assert "".join(buffer) == "read me back"
+
+
+def test_invalid_key_name_raises_and_driver_not_called():
+    d = FakeDriver()
+    with pytest.raises(ActionError):
+        MacExecutor(driver=d).execute(Action("key", "entr"))
+    assert d.calls == []
 
 
 def test_empty_type_raises_and_driver_not_called():

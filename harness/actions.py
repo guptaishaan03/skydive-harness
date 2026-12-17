@@ -20,6 +20,30 @@ class Driver(Protocol):
     def press(self, key: str) -> None: ...
 
 
+# Key names MacExecutor will press: the common pyautogui names a
+# planner legitimately emits. Anything else is refused at the
+# executor instead of mis-firing inside pyautogui at runtime
+# (B1 review fix: the invalid-name failure mode was open while the
+# empty-name one was closed). Single characters are also allowed.
+VALID_KEYS = frozenset(
+    {
+        "enter", "return", "tab", "esc", "escape", "space", "backspace",
+        "delete", "del", "up", "down", "left", "right", "home", "end",
+        "pageup", "pagedown", "shift", "shiftleft", "shiftright",
+        "ctrl", "ctrlleft", "ctrlright", "alt", "altleft", "altright",
+        "command", "win", "insert", "capslock",
+    }
+    | {f"f{i}" for i in range(1, 13)}
+)
+
+
+def _load_pyautogui():
+    import pyautogui  # noqa: PLC0415
+
+    pyautogui.FAILSAFE = True
+    return pyautogui
+
+
 class PyAutoGuiDriver:
     """Real driver over pyautogui, lazy-imported so importing this
     module never needs a display.
@@ -35,10 +59,7 @@ class PyAutoGuiDriver:
 
     def _gui(self):
         if self._pg is None:
-            import pyautogui  # noqa: PLC0415
-
-            pyautogui.FAILSAFE = True
-            self._pg = pyautogui
+            self._pg = _load_pyautogui()
         return self._pg
 
     def type_text(self, text: str) -> None:
@@ -72,6 +93,8 @@ class MacExecutor:
         elif action.kind == "key":
             if not action.arg:
                 raise ActionError("key action with empty key name")
+            if len(action.arg) > 1 and action.arg not in VALID_KEYS:
+                raise ActionError(f"unknown key name {action.arg!r}")
             self._driver.press(action.arg)
         else:
             raise ActionError(
@@ -96,37 +119,3 @@ class VirtualExecutor:
             self.app.save()
         else:
             raise ValueError(f"virtual executor cannot do {action.kind!r}")
-
-
-class DesktopExecutor:
-    """Pre-B1 scaffold, kept as-is and NOT claimed by any ticket yet:
-    its click/scroll are B2's unstarted baseline, and type/key are
-    superseded by MacExecutor above. Lazy import: constructing it on a
-    headless machine is fine; executing without a display raises
-    clearly. Coordinates come from a grounding model — never
-    hard-coded here."""
-
-    def __init__(self):
-        self._pg = None
-
-    def _gui(self):
-        if self._pg is None:
-            import pyautogui  # noqa: PLC0415
-
-            pyautogui.FAILSAFE = True
-            self._pg = pyautogui
-        return self._pg
-
-    def execute(self, action: Action) -> None:
-        pg = self._gui()
-        if action.kind == "type":
-            pg.typewrite(action.arg, interval=0.01)
-        elif action.kind == "key":
-            pg.press(action.arg)
-        elif action.kind == "click":
-            x, y = (int(v) for v in action.arg.split(","))
-            pg.click(x, y)
-        elif action.kind == "scroll":
-            pg.scroll(int(action.arg))
-        else:
-            raise ValueError(f"desktop executor: unsupported {action.kind!r}")
