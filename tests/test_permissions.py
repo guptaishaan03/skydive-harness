@@ -108,7 +108,6 @@ def test_exit_code_values():
 
 
 def test_templates_carry_only_legal_statuses():
-    from harness.permissions import ACCESSIBILITY, SCREEN
+    from harness.permissions import ACCESSIBILITY, SCREEN, STATUSES
 
-    legal = {"granted", "denied", "unknown", "unsupported"}
-    assert SCREEN.status in legal and ACCESSIBILITY.status in legal
+    assert SCREEN.status in STATUSES and ACCESSIBILITY.status in STATUSES

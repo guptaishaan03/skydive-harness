@@ -13,10 +13,13 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 
+STATUSES = ("granted", "denied", "unknown", "unsupported")
+
+
 @dataclass(frozen=True)
 class PermissionResult:
     name: str
-    status: str  # granted | denied | unknown | unsupported
+    status: str  # one of STATUSES
     setting: str
     guidance: str
 
