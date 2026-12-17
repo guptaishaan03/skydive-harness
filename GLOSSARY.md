@@ -25,8 +25,10 @@ use these words in specs, tickets, tests, and code.
   prefix of an instruction from a Partial Transcript. Never crosses a
   Safety Gate.
 - **Transcriber** — the speech-to-text seam: yields a stream of Partial Transcripts for one utterance, ending with exactly one final revision. Providers are swappable (fake in CI, microphone/Whisper on a real machine).
-- **Partial Transcript** — speech-to-text output before the speaker has
-  finished the sentence.
+- **Partial Transcript** — one revision of an utterance's speech-to-text
+  output. Revisions are provisional while the speaker is mid-sentence;
+  the stream's last revision is marked final, and only it may become
+  an instruction.
 - **Transcript** (run) — the full, ordered record of a run: instruction,
   Frames, Actions, Verifications. The user can defend it line by line.
 - **Redaction** — transforming a Frame's image before it leaves the

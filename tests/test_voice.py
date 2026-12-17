@@ -59,3 +59,17 @@ def test_loop_consumes_fake_spoken_instruction_end_to_end():
     result = loop.run(task)
     assert result.passed is True
     assert app.saved == "buy oat milk"
+
+
+def test_final_text_strips_surrounding_whitespace():
+    fake = FakeTranscriber(["  buy milk  "])
+    assert final_text(fake.transcribe()) == "buy milk"
+
+
+def test_anything_after_the_final_raises():
+    stream = iter([
+        PartialTranscript("buy milk", is_final=True),
+        PartialTranscript("and eggs", is_final=True),
+    ])
+    with pytest.raises(TranscriptError):
+        final_text(stream)

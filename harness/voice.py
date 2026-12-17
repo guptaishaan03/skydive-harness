@@ -9,8 +9,9 @@ swapped for a microphone.
 """
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Iterator, Protocol
+from typing import Protocol
 
 from .planner import NoteTask
 
@@ -57,14 +58,21 @@ class FakeTranscriber:
 
 
 def final_text(stream: Iterator[PartialTranscript]) -> str:
-    """Consume a transcript stream to its final revision. A stream
-    that ends without a final, or whose final text is empty, raises
-    TranscriptError — silence is not an instruction."""
+    """Consume a transcript stream to its final revision and return
+    its text, stripped. The contract is exactly one final, at the
+    end: a stream with no final, an empty final, or anything after
+    the final raises TranscriptError — silence is not an instruction,
+    and a provider that keeps talking after 'final' is broken, not
+    creative (D1 review: the contract word 'exactly' is now enforced,
+    not just documented)."""
     for partial in stream:
         if partial.is_final:
-            if not partial.text.strip():
+            text = partial.text.strip()
+            if not text:
                 raise TranscriptError("final transcript is empty")
-            return partial.text
+            if next(stream, None) is not None:
+                raise TranscriptError("transcript continued after the final")
+            return text
     raise TranscriptError("transcript stream ended without a final")
 
 
