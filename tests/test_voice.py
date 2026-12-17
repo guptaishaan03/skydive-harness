@@ -58,4 +58,4 @@ def test_loop_consumes_fake_spoken_instruction_end_to_end():
     task = note_task_from_speech(fake)
     result = loop.run(task)
     assert result.passed is True
-    assert app.notes == ["buy oat milk"]
+    assert app.saved == "buy oat milk"
