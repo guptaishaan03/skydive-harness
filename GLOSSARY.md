@@ -39,6 +39,9 @@ use these words in specs, tickets, tests, and code.
 - **Driver** — the low-level seam under an Executor (or Perception):
   the one place a real library (pyautogui, mss) is called, injected
   so tests can substitute a fake and CI needs no display.
+- **Launcher** — the injected seam that opens a named app (macOS
+  `open -a` in production). Separate from the Driver because
+  pyautogui cannot launch apps.
 - **Task** — a benchmark unit with a pass/fail outcome and a latency.
 - **Benchmark** — the fixed set of Tasks, run the same way every time.
 - **Seam** — the public boundary a test observes behaviour through

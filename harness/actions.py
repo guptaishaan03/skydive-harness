@@ -85,19 +85,35 @@ class Launcher(Protocol):
     def __call__(self, name: str) -> None: ...
 
 
+def _subprocess_runner(args, **kwargs):
+    import subprocess  # noqa: PLC0415
+
+    return subprocess.run(args, **kwargs)
+
+
 class MacLauncher:
     """Production launcher: `open -a <name>` via subprocess in list
     form (no shell). A non-zero exit (app not found) raises
-    ActionError — a failed launch must never look like success."""
+    ActionError — a failed launch must never look like success. The
+    runner and platform are injected (B3 review fix) so this logic —
+    the darwin guard, the returncode branch, the timeout — is itself
+    testable at the seam, like every other backend here."""
 
-    def __call__(self, name: str) -> None:
-        import subprocess  # noqa: PLC0415
+    def __init__(self, runner=None, platform: str | None = None):
         import sys  # noqa: PLC0415
 
-        if sys.platform != "darwin":
+        self._runner = runner or _subprocess_runner
+        self._platform = platform if platform is not None else sys.platform
+
+    def __call__(self, name: str) -> None:
+        if self._platform != "darwin":
             raise ActionError("open_app is macOS-only in this harness")
-        result = subprocess.run(
-            ["open", "-a", name], capture_output=True, text=True, check=False
+        result = self._runner(
+            ["open", "-a", name],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=10,
         )
         if result.returncode != 0:
             raise ActionError(
@@ -109,6 +125,7 @@ def _validate_app_name(name: str) -> str:
     """App names are display names ('Notes', 'Visual Studio Code').
     Empty names, path separators, NULs and leading dashes (which
     `open` would read as flags) are refused before launch."""
+    name = name.strip()
     if not name:
         raise ActionError("open_app with empty app name")
     if "/" in name or "\x00" in name or name.startswith("-"):

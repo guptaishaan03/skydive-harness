@@ -19,15 +19,33 @@ def test_open_app_calls_launcher_with_exact_name():
     assert launcher.calls == ["Notes"]
 
 
-def test_open_app_brings_named_app_to_front():
-    # Executor-seam stand-in for the ticket acceptance ('Notes opens,
-    # comes to front, Frame shows it'): the fake launcher tracks the
-    # frontmost app; a real Frame showing it is C1/C2's check.
+def test_open_app_records_frontmost_in_fake_launcher():
+    # Seam bookkeeping only (renamed per the B3 code-review: the fake
+    # sets frontmost itself, so this proves the name crossed the seam
+    # unstripped/unmangled — 'comes to front' and 'Frame shows it'
+    # are C1/C2's real checks, not this test's).
     launcher = FakeLauncher()
     MacExecutor(driver=FakeDriver(), launcher=launcher).execute(
         Action("open_app", "Notes")
     )
     assert launcher.frontmost == "Notes"
+
+
+def test_whitespace_only_name_raises_and_launcher_not_called():
+    launcher = FakeLauncher()
+    with pytest.raises(ActionError):
+        MacExecutor(driver=FakeDriver(), launcher=launcher).execute(
+            Action("open_app", "   ")
+        )
+    assert launcher.calls == []
+
+
+def test_padded_name_is_stripped_before_launch():
+    launcher = FakeLauncher()
+    MacExecutor(driver=FakeDriver(), launcher=launcher).execute(
+        Action("open_app", "  Notes  ")
+    )
+    assert launcher.calls == ["Notes"]
 
 
 def test_empty_app_name_raises_and_launcher_not_called():
