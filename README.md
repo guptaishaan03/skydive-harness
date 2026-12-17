@@ -36,14 +36,14 @@ work well for.
 
 ## Status — what's actually built
 
-65 tests, CI green, everything below closed as a GitHub issue with a
+79 tests, CI green, everything below closed as a GitHub issue with a
 two-reviewer validation gate (code quality + spec fit) before closing.
 
 | Module | State |
 |---|---|
 | Phase 1 loop (virtual desktop) | ✅ Built — benchmark task passes 5/5; a deliberately dropped action is caught by verify and passes on retry |
 | A · Perception (macOS) | ✅ A1 permission check · A2 frame capture · A3 change detection · A4 redaction (mask/blur) |
-| B · Action | 🔨 B1 type + key and B2 click + scroll built (injected driver, refuses empty/invalid/irreversible actions and bad coordinates). Open-app (B3), failsafe (B4) next |
+| B · Action | 🔨 B1 type + key, B2 click + scroll and B3 open-app built (injected seams, refusals before any driver call). Failsafe (B4) next — then the hands are done |
 | C · Real-desktop wiring | ⏳ C1 loop wiring, C2 first task on a real Mac |
 | D · Voice | ⏳ STT interface, microphone, Whisper, partial streaming |
 | E · Speculation | ⏳ Reversible-prefix prediction + measured A/B |
