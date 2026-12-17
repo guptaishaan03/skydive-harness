@@ -44,7 +44,7 @@ two-reviewer validation gate (code quality + spec fit) before closing.
 | Phase 1 loop (virtual desktop) | ✅ Built — benchmark task passes 5/5; a deliberately dropped action is caught by verify and passes on retry |
 | A · Perception (macOS) | ✅ A1 permission check · A2 frame capture · A3 change detection · A4 redaction (mask/blur) |
 | B · Action | 🔨 B1 type + key, B2 click + scroll, B3 open-app and B4 failsafe stop built — Module B (the hands) is complete: injected seams, refusals before any driver call, abort distinct from failure |
-| C · Real-desktop wiring | ⏳ C1 loop wiring, C2 first task on a real Mac |
+| C · Real-desktop wiring | 🔨 C1 loop wiring built (Loop runs MacPerception + MacExecutor against a stubbed screen; scripted run entry ready). C2 first task on a real Mac next |
 | D · Voice | ⏳ STT interface, microphone, Whisper, partial streaming |
 | E · Speculation | ⏳ Reversible-prefix prediction + measured A/B |
 | F · Routing | ⏳ llm-gateway adapter, model planner, escalation, cache |
