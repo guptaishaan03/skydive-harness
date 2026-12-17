@@ -21,8 +21,9 @@ class Perception(Protocol):
         ...
 
     def current(self) -> Frame:
-        """The most recent frame (grabbing one first if none exists),
-        without disturbing change-detection state."""
+        """The most recent frame (grabbing one first if none exists).
+        A first grab sets the change-detection baseline; current()
+        never suppresses or duplicates the next genuine change."""
         ...
 
 
@@ -124,6 +125,17 @@ class MacPerception:
         self.captures = 0
         self.skips = 0
 
+    def _frame_from(self, raw: bytes) -> Frame:
+        """Build the returned Frame for a grab: redaction (A4) applies
+        only here — to a Frame that is actually returned, the send
+        path — and the raw image is not retained on this object."""
+        image = self._redactor(raw) if self._redactor else raw
+        frame = Frame(text="", seq=self._seq, image=image)
+        self._seq += 1
+        self.captures += 1
+        self._last_frame = frame
+        return frame
+
     def current(self) -> Frame:
         """The last returned Frame; on first call, one grab that also
         sets the change-detection baseline — so a following capture()
@@ -135,20 +147,13 @@ class MacPerception:
         if not raw:
             raise CaptureError("screen grab returned no image bytes")
         self._last = fingerprint(raw)
-        image = self._redactor(raw) if self._redactor else raw
-        frame = Frame(text="", seq=self._seq, image=image)
-        self._seq += 1
-        self._last_frame = frame
-        return frame
+        return self._frame_from(raw)
 
     def capture(self) -> Frame | None:
         raw = self._grabber()
         if not raw:
             raise CaptureError("screen grab returned no image bytes")
         # Change detection runs on the raw screen (A3's contract).
-        # Redaction (A4) applies only to a Frame that is actually
-        # returned — the send path — never to discarded grabs, and the
-        # raw image is not retained on this object.
         current = fingerprint(raw)
         if self._last is not None and not current.changed_from(
             self._last, self._shape_threshold, self._brightness_delta
@@ -156,9 +161,4 @@ class MacPerception:
             self.skips += 1
             return None
         self._last = current
-        image = self._redactor(raw) if self._redactor else raw
-        frame = Frame(text="", seq=self._seq, image=image)
-        self._seq += 1
-        self.captures += 1
-        self._last_frame = frame
-        return frame
+        return self._frame_from(raw)

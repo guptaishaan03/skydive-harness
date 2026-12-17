@@ -23,20 +23,12 @@ TASK_TEXT = "hello real backends"
 
 
 def stubbed_loop(texts):
-    screen = StubbedMacScreen(texts)
-    perception = StubbedTextPerception(
-        MacPerception(grabber=screen.grabber), screen
-    )
-    driver = FakeDriver()
-    launcher = FakeLauncher()
-    executor = MacExecutor(driver=driver, launcher=launcher)
-    loop = AgentLoop(
-        perception=perception, executor=executor, planner=RulePlanner()
-    )
-    return loop, driver, launcher
+    from tests._fakes import make_stubbed_loop
+
+    return make_stubbed_loop(texts)
 
 
-def test_loop_runs_note_task_on_real_backends_against_stubbed_screen():
+def test_loop_runs_note_task_on_mac_backends_against_stubbed_screen():
     texts = ["notes app open", TASK_TEXT, f"saved: {TASK_TEXT!r}"]
     loop, driver, launcher = stubbed_loop(texts)
     result = loop.run(NoteTask(text=TASK_TEXT))

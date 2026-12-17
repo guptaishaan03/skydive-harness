@@ -193,7 +193,8 @@ class MacExecutor:
     """B1+B2+B3 (+C1 save mapping): type, key, click, scroll, open_app
     and save behind the Executor protocol.
 
-    Scope: the failsafe is B4. Irreversible kinds
+    Scope: all of Module B is in — type, key, click, scroll,
+    open_app, save, and the B4 failsafe (abort_check). Irreversible kinds
     (send/delete/pay/submit) are refused here as the last line — the
     Safety Gate in the Loop is upstream, but this executor cannot
     perform them. Click coordinates come from the caller (grounding);

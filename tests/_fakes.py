@@ -32,10 +32,34 @@ class StubbedMacScreen:
         return self.current_text
 
 
+def make_stubbed_loop(texts):
+    """A full Loop on the Mac backends against a StubbedMacScreen.
+    Returns (loop, driver, launcher) so tests can observe the seams."""
+    from harness.actions import MacExecutor
+    from harness.loop import AgentLoop
+    from harness.perception import MacPerception
+    from harness.planner import RulePlanner
+
+    screen = StubbedMacScreen(texts)
+    perception = StubbedTextPerception(
+        MacPerception(grabber=screen.grabber), screen
+    )
+    driver = FakeDriver()
+    launcher = FakeLauncher()
+    loop = AgentLoop(
+        perception=perception,
+        executor=MacExecutor(driver=driver, launcher=launcher),
+        planner=RulePlanner(),
+    )
+    return loop, driver, launcher
+
+
 class StubbedTextPerception:
     """Wraps MacPerception and attaches the stubbed screen's scripted
     text to each returned Frame (MacPerception frames carry text=""
-    by design; the Loop verifies against text)."""
+    by design; the Loop verifies against text). Known stub artefact:
+    current() can carry the previous step's text, since the script
+    advances only on capture() — disclosed, not hidden."""
 
     def __init__(self, inner, screen):
         self._inner = inner
