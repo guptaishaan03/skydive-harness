@@ -22,6 +22,22 @@ class FakeWindow:
         self.scroll_offset += amount
 
 
+class FakeLauncher:
+    """Records launched app names and tracks the frontmost app;
+    fail=True simulates the OS refusing (app not found)."""
+
+    def __init__(self, fail=False):
+        self.calls = []
+        self.frontmost = None
+        self.fail = fail
+
+    def __call__(self, name):
+        self.calls.append(name)
+        if self.fail:
+            raise RuntimeError(f"cannot open {name}")
+        self.frontmost = name
+
+
 class FakeDriver:
     """Records every call; optionally types into a text buffer and/or
     acts on a FakeWindow."""

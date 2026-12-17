@@ -77,6 +77,45 @@ class PyAutoGuiDriver:
         self._gui().scroll(amount)
 
 
+class Launcher(Protocol):
+    """The app-launch seam: pyautogui cannot launch apps, so open_app
+    goes through its own injected callable (same pattern as the
+    grabber and the driver)."""
+
+    def __call__(self, name: str) -> None: ...
+
+
+class MacLauncher:
+    """Production launcher: `open -a <name>` via subprocess in list
+    form (no shell). A non-zero exit (app not found) raises
+    ActionError — a failed launch must never look like success."""
+
+    def __call__(self, name: str) -> None:
+        import subprocess  # noqa: PLC0415
+        import sys  # noqa: PLC0415
+
+        if sys.platform != "darwin":
+            raise ActionError("open_app is macOS-only in this harness")
+        result = subprocess.run(
+            ["open", "-a", name], capture_output=True, text=True, check=False
+        )
+        if result.returncode != 0:
+            raise ActionError(
+                f"could not open app {name!r}: {result.stderr.strip()}"
+            )
+
+
+def _validate_app_name(name: str) -> str:
+    """App names are display names ('Notes', 'Visual Studio Code').
+    Empty names, path separators, NULs and leading dashes (which
+    `open` would read as flags) are refused before launch."""
+    if not name:
+        raise ActionError("open_app with empty app name")
+    if "/" in name or "\x00" in name or name.startswith("-"):
+        raise ActionError(f"unsafe app name {name!r}")
+    return name
+
+
 def _parse_click(arg: str) -> tuple[int, int]:
     """Click coordinates arrive as 'x,y' from the grounding layer
     (F/C modules) — never hard-coded here. Anything malformed or
@@ -106,9 +145,10 @@ def _parse_scroll(arg: str) -> int:
 
 
 class MacExecutor:
-    """B1+B2: type, key, click and scroll behind the Executor protocol.
+    """B1+B2+B3: type, key, click, scroll and open_app behind the
+    Executor protocol.
 
-    Scope: open_app is B3, the failsafe is B4. Irreversible kinds
+    Scope: the failsafe is B4. Irreversible kinds
     (send/delete/pay/submit) are refused here as the last line — the
     Safety Gate in the Loop is upstream, but this executor cannot
     perform them. Click coordinates come from the caller (grounding);
@@ -119,8 +159,10 @@ class MacExecutor:
         self,
         driver: Driver | None = None,
         screen_size: tuple[int, int] | None = None,
+        launcher: Launcher | None = None,
     ):
         self._driver = driver or PyAutoGuiDriver()
+        self._launcher = launcher or MacLauncher()
         # Optional known screen size (the Loop knows it from the Frame
         # it grounded on). When known, clicks outside it are refused
         # instead of clicking off-screen silently (B2 review fix —
@@ -153,10 +195,18 @@ class MacExecutor:
             self._driver.click(x, y)
         elif action.kind == "scroll":
             self._driver.scroll(_parse_scroll(action.arg))
+        elif action.kind == "open_app":
+            name = _validate_app_name(action.arg)
+            try:
+                self._launcher(name)
+            except ActionError:
+                raise
+            except Exception as exc:
+                raise ActionError(f"launch of {name!r} failed: {exc}") from exc
         else:
             raise ActionError(
                 f"MacExecutor does not support {action.kind!r} "
-                "(scope: type, key, click, scroll)"
+                "(scope: type, key, click, scroll, open_app)"
             )
 
 
