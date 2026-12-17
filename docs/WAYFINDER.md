@@ -29,7 +29,7 @@ published honestly in the README.
 
 All 25 tickets published as GitHub issues #1–#25 (Dec 16, 2026),
 labelled ready-for-agent. Worked one at a time, TDD + validation
-after each. Modules A (A1-A4) and B (B1-B4) are complete and C1 is DONE (Dec 16, 2026) — each ticket behind the two-axis code-review gate; A1 also fixed after retroactive validation. Frontier now: C2 (needs the users Mac), D1, F1.
+after each. Modules A (A1-A4) and B (B1-B4) are complete and C1 is DONE (Dec 16, 2026) — each ticket behind the two-axis code-review gate; A1 also fixed after retroactive validation. Frontier now: C2 (needs the users Mac), D2, F1. D1 is DONE.
 
 ## Not yet specified (fog)
 
