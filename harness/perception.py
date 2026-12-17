@@ -20,6 +20,11 @@ class Perception(Protocol):
         last returned frame (change-triggered, not constant frames)."""
         ...
 
+    def current(self) -> Frame:
+        """The most recent frame (grabbing one first if none exists),
+        without disturbing change-detection state."""
+        ...
+
 
 class VirtualPerception:
     """Change-triggered perception over the virtual app."""
@@ -115,8 +120,26 @@ class MacPerception:
         self._redactor = redactor
         self._seq = 0
         self._last: Fingerprint | None = None
+        self._last_frame: Frame | None = None
         self.captures = 0
         self.skips = 0
+
+    def current(self) -> Frame:
+        """The last returned Frame; on first call, one grab that also
+        sets the change-detection baseline — so a following capture()
+        of the same screen returns None and a genuine change still
+        returns a Frame (C1, regression-tested)."""
+        if self._last_frame is not None:
+            return self._last_frame
+        raw = self._grabber()
+        if not raw:
+            raise CaptureError("screen grab returned no image bytes")
+        self._last = fingerprint(raw)
+        image = self._redactor(raw) if self._redactor else raw
+        frame = Frame(text="", seq=self._seq, image=image)
+        self._seq += 1
+        self._last_frame = frame
+        return frame
 
     def capture(self) -> Frame | None:
         raw = self._grabber()
@@ -137,4 +160,5 @@ class MacPerception:
         frame = Frame(text="", seq=self._seq, image=image)
         self._seq += 1
         self.captures += 1
+        self._last_frame = frame
         return frame

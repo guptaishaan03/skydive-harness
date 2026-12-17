@@ -2,6 +2,54 @@
 code-review: two per-file FakeDrivers for the same protocol would
 drift as the protocol grows)."""
 
+from dataclasses import replace
+
+from tests._images import make_png
+
+
+class StubbedMacScreen:
+    """C1's stubbed screen, honestly named: a scripted grabber whose
+    images alternate black/white (so change detection fires on every
+    capture) paired with scripted frame text. The text stands in for
+    the vision/OCR description F2 will produce — nothing here is a
+    real Mac screen."""
+
+    def __init__(self, texts):
+        self._texts = list(texts)
+        self._index = 0
+        self._grab_count = 0
+        self.current_text = ""
+
+    def grabber(self):
+        self._grab_count += 1
+        shade = 255 if self._grab_count % 2 else 0
+        return make_png((shade, shade, shade))
+
+    def next_text(self):
+        if self._index < len(self._texts):
+            self.current_text = self._texts[self._index]
+            self._index += 1
+        return self.current_text
+
+
+class StubbedTextPerception:
+    """Wraps MacPerception and attaches the stubbed screen's scripted
+    text to each returned Frame (MacPerception frames carry text=""
+    by design; the Loop verifies against text)."""
+
+    def __init__(self, inner, screen):
+        self._inner = inner
+        self._screen = screen
+
+    def capture(self):
+        frame = self._inner.capture()
+        if frame is None:
+            return None
+        return replace(frame, text=self._screen.next_text())
+
+    def current(self):
+        return replace(self._inner.current(), text=self._screen.current_text)
+
 
 class FakeWindow:
     """A stand-in control: a button occupying a rectangle, plus a
@@ -54,6 +102,9 @@ class FakeDriver:
 
     def press(self, key):
         self.calls.append(("key", key))
+
+    def hotkey(self, *keys):
+        self.calls.append(("hotkey", tuple(keys)))
 
     def click(self, x, y):
         self.calls.append(("click", x, y))

@@ -33,6 +33,7 @@ class Driver(Protocol):
     def press(self, key: str) -> None: ...
     def click(self, x: int, y: int) -> None: ...
     def scroll(self, amount: int) -> None: ...
+    def hotkey(self, *keys: str) -> None: ...
 
 
 # Key names MacExecutor will press: the common pyautogui names a
@@ -99,6 +100,9 @@ class PyAutoGuiDriver:
 
     def scroll(self, amount: int) -> None:
         self._call("scroll", amount)
+
+    def hotkey(self, *keys: str) -> None:
+        self._call("hotkey", *keys)
 
 
 class Launcher(Protocol):
@@ -186,8 +190,8 @@ def _parse_scroll(arg: str) -> int:
 
 
 class MacExecutor:
-    """B1+B2+B3: type, key, click, scroll and open_app behind the
-    Executor protocol.
+    """B1+B2+B3 (+C1 save mapping): type, key, click, scroll, open_app
+    and save behind the Executor protocol.
 
     Scope: the failsafe is B4. Irreversible kinds
     (send/delete/pay/submit) are refused here as the last line — the
@@ -267,6 +271,11 @@ class MacExecutor:
             self._driver.click(x, y)
         elif action.kind == "scroll":
             self._driver.scroll(_parse_scroll(action.arg))
+        elif action.kind == "save":
+            # Save is not a primitive on a real desktop — it is the
+            # Cmd+S chord (C1 decision: mapped here, in the executor,
+            # so planners stay backend-agnostic).
+            self._driver.hotkey("command", "s")
         elif action.kind == "open_app":
             name = _validate_app_name(action.arg)
             try:
@@ -278,7 +287,7 @@ class MacExecutor:
         else:
             raise ActionError(
                 f"MacExecutor does not support {action.kind!r} "
-                "(scope: type, key, click, scroll, open_app)"
+                "(scope: type, key, click, scroll, open_app, save)"
             )
 
 

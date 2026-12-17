@@ -4,7 +4,7 @@ import time
 from collections.abc import Callable
 
 from .actions import AbortError, Executor
-from .perception import VirtualPerception
+from .perception import Perception
 from .planner import NoteTask, Planner
 from .safety import SafetyGate
 from .types import RunResult, StepResult
@@ -22,7 +22,7 @@ class AgentLoop:
 
     def __init__(
         self,
-        perception: VirtualPerception,
+        perception: Perception,
         executor: Executor,
         planner: Planner,
         gate: SafetyGate | None = None,
