@@ -17,17 +17,39 @@ class FailSafeException(Exception):
 
 
 class CornerSlamDriver(FakeDriver):
+    """Records calls; slams on the second chunk."""
+
     def type_text(self, text):
-        raise FailSafeException("mouse in corner")
+        self.calls.append(("type", text))
+        if len(self.calls) == 2:
+            raise FailSafeException("mouse in corner")
 
 
 def test_corner_slam_translates_to_abort_error_not_raw_exception():
-    ex = MacExecutor(driver=CornerSlamDriver())
+    ex = MacExecutor(driver=CornerSlamDriver(), abort_check=lambda: False)
     with pytest.raises(AbortError):
-        ex.execute(Action("type", "hello"))
+        ex.execute(Action("type", "a" * 100))
     # And it is NOT an ActionError — a refusal is the harness saying
     # no; an abort is the user saying stop. Distinct everywhere.
     assert not issubclass(AbortError, ActionError)
+
+
+def test_corner_slam_mid_type_makes_no_further_driver_calls():
+    d = CornerSlamDriver()
+    ex = MacExecutor(driver=d, abort_check=lambda: False)
+    with pytest.raises(AbortError):
+        ex.execute(Action("type", "a" * 100))
+    assert len(d.calls) == 2  # the slam chunk, and nothing after it
+
+
+def test_refusal_takes_precedence_over_abort_for_irreversible_kinds():
+    # With the abort set, a send still reports the harness's refusal,
+    # not the user's abort — the two signals stay distinct (B4 review).
+    d = FakeDriver()
+    ex = MacExecutor(driver=d, abort_check=lambda: True)
+    with pytest.raises(ActionError):
+        ex.execute(Action("send", "x"))
+    assert d.calls == []
 
 
 def test_abort_already_set_raises_before_driver_is_called():

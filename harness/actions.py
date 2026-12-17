@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Protocol
 
 from .types import IRREVERSIBLE, Action
@@ -76,17 +77,28 @@ class PyAutoGuiDriver:
             self._pg = _load_pyautogui()
         return self._pg
 
+    def _call(self, method: str, *args, **kwargs) -> None:
+        # The production translation of the corner-slam: catch
+        # pyautogui's REAL exception class here, where the library is
+        # actually loaded (B4 review — the executor's name-based
+        # translation remains only as the injected-driver contract).
+        pg = self._gui()
+        try:
+            getattr(pg, method)(*args, **kwargs)
+        except pg.FailSafeException as exc:
+            raise AbortError("failsafe triggered (corner-slam)") from exc
+
     def type_text(self, text: str) -> None:
-        self._gui().typewrite(text, interval=0.01)
+        self._call("typewrite", text, interval=0.01)
 
     def press(self, key: str) -> None:
-        self._gui().press(key)
+        self._call("press", key)
 
     def click(self, x: int, y: int) -> None:
-        self._gui().click(x, y)
+        self._call("click", x, y)
 
     def scroll(self, amount: int) -> None:
-        self._gui().scroll(amount)
+        self._call("scroll", amount)
 
 
 class Launcher(Protocol):
@@ -189,7 +201,7 @@ class MacExecutor:
         driver: Driver | None = None,
         screen_size: tuple[int, int] | None = None,
         launcher: Launcher | None = None,
-        abort_check=None,
+        abort_check: Callable[[], bool] | None = None,
     ):
         self._driver = driver or PyAutoGuiDriver()
         self._launcher = launcher or MacLauncher()
@@ -221,11 +233,14 @@ class MacExecutor:
             raise
 
     def _execute_inner(self, action: Action) -> None:
-        self._check_abort()
+        # Refusal before abort: with the abort set, an irreversible
+        # kind still reports the harness's refusal — the two signals
+        # stay distinct (B4 review).
         if action.kind in IRREVERSIBLE:
             raise ActionError(
                 f"executor refuses irreversible action {action.kind!r}"
             )
+        self._check_abort()
         if action.kind == "type":
             if not action.arg:
                 raise ActionError("type action with empty text")
@@ -256,7 +271,7 @@ class MacExecutor:
             name = _validate_app_name(action.arg)
             try:
                 self._launcher(name)
-            except ActionError:
+            except (ActionError, AbortError):
                 raise
             except Exception as exc:
                 raise ActionError(f"launch of {name!r} failed: {exc}") from exc

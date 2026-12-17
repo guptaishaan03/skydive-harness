@@ -43,6 +43,7 @@ class StepResult:
     step: Step
     attempts: int
     passed: bool
+    aborted: bool = False
     before: str = ""
     after: str = ""
 

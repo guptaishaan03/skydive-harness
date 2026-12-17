@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 
 from .actions import AbortError, Executor
 from .perception import VirtualPerception
@@ -25,7 +26,7 @@ class AgentLoop:
         executor: Executor,
         planner: Planner,
         gate: SafetyGate | None = None,
-        abort_check=None,
+        abort_check: Callable[[], bool] | None = None,
     ):
         self.perception = perception
         self.executor = executor
@@ -85,7 +86,7 @@ class AgentLoop:
                 )
             results.append(
                 StepResult(
-                    step=step, attempts=attempts, passed=ok,
+                    step=step, attempts=attempts, passed=ok, aborted=aborted,
                     before=before.digest, after=after.digest,
                 )
             )
@@ -94,7 +95,11 @@ class AgentLoop:
                 # retry — the run ends here, marked aborted.
                 passed_all = False
                 transcript.append(
-                    {"event": "aborted", "action": step.action.kind}
+                    {
+                        "event": "aborted",
+                        "action": step.action.kind,
+                        "arg": step.action.arg,
+                    }
                 )
                 break
             if not ok:

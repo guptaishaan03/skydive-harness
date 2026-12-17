@@ -76,6 +76,63 @@ def test_abort_is_never_retried():
     assert type_results and type_results[0].attempts == 1
 
 
+def test_aborted_step_result_is_marked_aborted_not_just_failed():
+    app = VirtualNotesApp()
+    loop = AgentLoop(
+        perception=VirtualPerception(app),
+        executor=AbortingExecutor(app),
+        planner=RulePlanner(),
+    )
+    result = loop.run(NoteTask(text="hello"))
+    type_results = [r for r in result.steps if r.step.action.kind == "type"]
+    assert type_results[0].aborted is True
+
+
+def test_acceptance_assembled_loop_plus_mac_executor_abort_mid_type():
+    """The ticket acceptance, assembled end to end (B4 review): one
+    shared abort check, Loop + MacExecutor, the flip happens DURING
+    the long type — a strict prefix is typed, the run marks aborted,
+    and the later step never executes."""
+    from harness.actions import MacExecutor
+    from harness.planner import Planner
+    from harness.types import Frame, Step
+
+    from tests._fakes import FakeDriver
+
+    class TextPerception:
+        def current(self):
+            return Frame(text="typed second", seq=0)
+
+        def capture(self):
+            return Frame(text="typed second", seq=1)
+
+    class TwoTypePlanner(Planner):
+        def plan(self, task):
+            return [
+                Step(action=Action("type", "a" * 100), expect="typed"),
+                Step(action=Action("type", "second"), expect="second"),
+            ]
+
+    state = {"polls": 0}
+
+    def shared_check():
+        state["polls"] += 1
+        return state["polls"] > 3  # flips during the first type's chunks
+
+    driver = FakeDriver()
+    loop = AgentLoop(
+        perception=TextPerception(),
+        executor=MacExecutor(driver=driver, abort_check=shared_check),
+        planner=TwoTypePlanner(),
+        abort_check=shared_check,
+    )
+    result = loop.run(NoteTask(text="ignored"))
+    assert result.aborted is True
+    typed = "".join(arg for kind, arg in driver.calls if kind == "type")
+    assert 0 < len(typed) < 100  # strict prefix only
+    assert "second" not in typed  # the later step never executed
+
+
 def test_no_abort_check_behaves_exactly_as_before():
     loop, app = make_loop()
     result = loop.run(NoteTask(text="normal"))
