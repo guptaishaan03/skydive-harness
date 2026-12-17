@@ -21,33 +21,32 @@ class PermissionResult:
     guidance: str
 
 
+# Templates carry status "unknown" (= not yet checked) so a template
+# can never hold a value outside the documented status set.
 SCREEN = PermissionResult(
     name="Screen Recording",
-    status="",
+    status="unknown",
     setting="System Settings → Privacy & Security → Screen Recording",
     guidance="Enable your terminal / the harness app in Screen Recording.",
 )
 ACCESSIBILITY = PermissionResult(
     name="Accessibility",
-    status="",
+    status="unknown",
     setting="System Settings → Privacy & Security → Accessibility",
     guidance="Enable your terminal / the harness app in Accessibility.",
 )
 
 
 def _mac_screen_probe() -> bool:
-    try:
-        quartz = ctypes.CDLL(
-            "/System/Library/Frameworks/Quartz.framework/Quartz"
-        )
-        return bool(quartz.CGPreflightScreenCaptureAccess())
-    except Exception:
-        # Fall back to an actual capture attempt via mss.
-        import mss  # noqa: PLC0415
-
-        with mss.mss() as sct:
-            shot = sct.grab(sct.monitors[1])
-        return shot is not None and shot.width > 0
+    """Quartz preflight only. If it cannot load or run, the exception
+    propagates and the caller reports `unknown` — there is NO weaker
+    fallback. (A1 fake-green fix: an mss grab with width was promoted
+    to 'granted', but macOS can return a sized frame with restricted
+    content, so a sized grab does not prove the permission.)"""
+    quartz = ctypes.CDLL(
+        "/System/Library/Frameworks/Quartz.framework/Quartz"
+    )
+    return bool(quartz.CGPreflightScreenCaptureAccess())
 
 
 def _mac_ax_probe() -> bool:
@@ -101,7 +100,7 @@ def format_report(results: list[PermissionResult]) -> str:
 
 
 def exit_code(results: list[PermissionResult]) -> int:
-    if all(r.status == "granted" for r in results):
+    if results and all(r.status == "granted" for r in results):
         return 0
     if any(r.status == "denied" for r in results):
         return 2
